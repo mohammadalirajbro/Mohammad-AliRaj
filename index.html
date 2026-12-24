@@ -289,6 +289,23 @@ header{box-shadow:0 4px 16px rgba(0,0,0,.3)}
   .name-card-inner{min-height:198px}
   .name-card h1{min-height:1.08em}
 }
+
+/* ===== Zero layout-shift hero: fixed heights + fade (no erase/retype) =====
+   Every hero text block above the WhatsApp buttons has an exact fixed
+   height with overflow hidden, and animations only change opacity.
+   Nothing above .btns can grow/shrink, so the buttons never move. */
+.name-card-inner{height:214px;min-height:214px;overflow:hidden}
+.name-card h1{height:calc(clamp(24px,8vw,54px)*1.08);min-height:0;overflow:hidden}
+.name-role{height:24px;line-height:24px;overflow:hidden}
+#nameTyped{display:inline-block;animation:nameFade 5s ease-in-out infinite}
+@keyframes nameFade{0%,100%{opacity:1}50%{opacity:.55}}
+.typed{height:32px;min-height:32px;line-height:32px;overflow:hidden;white-space:nowrap;transition:opacity .35s ease}
+.typed.fading{opacity:0}
+@media(max-width:760px){
+  .name-card-inner{height:198px;min-height:198px}
+  .name-role{height:44px;line-height:22px}
+}
+@media(prefers-reduced-motion:reduce){#nameTyped{animation:none}.typed{transition:none}}
 </style>
 </head>
 <body>
@@ -312,7 +329,7 @@ header{box-shadow:0 4px 16px rgba(0,0,0,.3)}
 </div>
 </div>
 <p class="lead">I help people buy and sell Facebook pages, recover suspended Facebook IDs, grow followers and set up pages professionally — honestly, safely and at a fair price.</p>
-<div class="typed" id="typed"></div>
+<div class="typed" id="typed">Facebook Page Sell</div>
 <div class="btns">
 <a class="btn gold" href="https://wa.me/8801950825062?text=Assalamu%20Alaikum%2C%20ami%20apnar%20service%20nite%20chai" target="_blank" rel="noopener">Chat on WhatsApp</a>
 <a class="btn ghost" href="#services">View Services</a>
@@ -404,28 +421,25 @@ document.getElementById('year').textContent=new Date().getFullYear();
 var burger=document.getElementById('burger'),links=document.getElementById('links');
 burger.onclick=function(){links.classList.toggle('open')};
 links.onclick=function(){links.classList.remove('open')};
-var words=['Facebook Page Sell','Suspended ID Recover','Facebook Follower Sell','Professional Page Setup'],wi=0,ci=0,del=false,el=document.getElementById('typed');
-function type(){var w=words[wi];el.textContent=w.slice(0,ci);if(!del){ci++;if(ci>w.length){del=true;setTimeout(type,1400);return}}else{ci--;if(ci===0){del=false;wi=(wi+1)%words.length}}setTimeout(type,del?38:72)}
-type();
-
-/* Animated name typing inside the premium name card */
+/* Service line: fade cycle only. Text swaps while invisible inside a
+   fixed-height, nowrap, overflow-hidden box -> zero layout shift. */
 (function(){
-  var nameEl=document.getElementById('nameTyped');
-  if(!nameEl||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var full='Mohammad AliRaj',i=full.length,phase='hold';
-  function tick(){
-    if(phase==='hold'){phase='erase';setTimeout(tick,2600);return;}
-    if(phase==='erase'){
-      i--;nameEl.textContent=full.slice(0,i);
-      if(i<=0){phase='type';setTimeout(tick,450);return;}
-      setTimeout(tick,42);return;
-    }
-    i++;nameEl.textContent=full.slice(0,i);
-    if(i>=full.length){phase='hold';setTimeout(tick,300);return;}
-    setTimeout(tick,88);
-  }
-  setTimeout(tick,1800);
+  var words=['Facebook Page Sell','Suspended ID Recover','Facebook Follower Sell','Professional Page Setup'],wi=0,el=document.getElementById('typed');
+  if(!el)return;
+  el.textContent=words[0];
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  setInterval(function(){
+    el.classList.add('fading');
+    setTimeout(function(){
+      wi=(wi+1)%words.length;
+      el.textContent=words[wi];
+      el.classList.remove('fading');
+    },360);
+  },2800);
 })();
+
+/* Name animation is CSS opacity fade (#nameTyped); full text always
+   present, no erase/retype, so card height can never change. */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
 document.querySelectorAll('.reveal').forEach(function(n){io.observe(n)});
 
