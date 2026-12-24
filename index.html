@@ -273,6 +273,21 @@ header{box-shadow:0 4px 16px rgba(0,0,0,.3)}
   #work-proof .reveal,.proof-card.reveal{opacity:1;transform:none}
   .proof-lightbox.open,.proof-lightbox.open figure{animation:none!important}
 }
+
+/* ===== Stable name card: typing must never resize the card / shift the page =====
+   An invisible ghost copy of the full name reserves its exact wrapped height
+   (2 lines on phones, 1 on desktop); the typed text overlays the same grid
+   cell, so erasing/retyping changes only the letters, never the layout. */
+.name-card-inner{min-height:238px}
+.name-card h1{display:grid;align-items:start;justify-items:center;line-height:1.08;min-height:1.08em}
+.name-card h1 .name-ghost,.name-card h1 .name-live{grid-area:1/1;width:100%;min-width:0}
+.name-card h1 .name-ghost{visibility:hidden}
+.name-card h1 .name-caret{background:var(--gold2);-webkit-background-clip:border-box;background-clip:border-box}
+.name-card h1 .name-live{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit}
+@media(max-width:760px){
+  .name-card-inner{min-height:252px}
+  .name-card h1{min-height:2.16em}
+}
 </style>
 </head>
 <body>
@@ -290,7 +305,7 @@ header{box-shadow:0 4px 16px rgba(0,0,0,.3)}
 <div class="name-card" aria-label="Mohammad AliRaj">
 <div class="name-card-inner">
 <div class="name-eyebrow">Trusted Facebook Services</div>
-<h1><span id="nameTyped">Mohammad AliRaj</span><span class="name-caret" aria-hidden="true"></span></h1>
+<h1><span class="name-ghost" aria-hidden="true">Mohammad AliRaj</span><span class="name-live"><span id="nameTyped">Mohammad AliRaj</span><span class="name-caret" aria-hidden="true"></span></span></h1>
 <div class="name-role">Facebook Page Sell &bull; ID Recovery &bull; Followers &bull; Page Setup</div>
 <div class="name-dots" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
