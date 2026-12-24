@@ -274,19 +274,20 @@ header{box-shadow:0 4px 16px rgba(0,0,0,.3)}
   .proof-lightbox.open,.proof-lightbox.open figure{animation:none!important}
 }
 
-/* ===== Stable name card: typing must never resize the card / shift the page =====
-   An invisible ghost copy of the full name reserves its exact wrapped height
-   (2 lines on phones, 1 on desktop); the typed text overlays the same grid
-   cell, so erasing/retyping changes only the letters, never the layout. */
-.name-card-inner{min-height:238px}
-.name-card h1{display:grid;align-items:start;justify-items:center;line-height:1.08;min-height:1.08em}
-.name-card h1 .name-ghost,.name-card h1 .name-live{grid-area:1/1;width:100%;min-width:0}
+/* ===== Stable name card: smaller one-line name, typing never shifts layout =====
+   Font is sized with vw so "Mohammad AliRaj" always fits on ONE line, even
+   on small phones. An invisible ghost copy reserves that one line's height;
+   the typed text overlays the same grid cell, so erasing/retyping changes
+   only the letters, never the card height or page position. */
+.name-card-inner{min-height:214px}
+.name-card h1{display:grid;align-items:start;justify-items:center;line-height:1.08;min-height:1.08em;font-size:clamp(24px,8vw,54px);white-space:nowrap}
+.name-card h1 .name-ghost,.name-card h1 .name-live{grid-area:1/1;width:100%;min-width:0;white-space:nowrap}
 .name-card h1 .name-ghost{visibility:hidden}
 .name-card h1 .name-caret{background:var(--gold2);-webkit-background-clip:border-box;background-clip:border-box}
 .name-card h1 .name-live{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit}
 @media(max-width:760px){
-  .name-card-inner{min-height:252px}
-  .name-card h1{min-height:2.16em}
+  .name-card-inner{min-height:198px}
+  .name-card h1{min-height:1.08em}
 }
 </style>
 </head>
