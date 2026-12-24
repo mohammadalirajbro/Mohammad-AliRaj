@@ -34,7 +34,6 @@ header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rg
 h1{font-family:'Playfair Display',serif;font-size:clamp(42px,7vw,76px);line-height:1.05;margin:22px 0 14px;animation:fadeUp .8s .1s both}
 h1 span{background:linear-gradient(90deg,var(--gold2),var(--gold),#fff2b8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{max-width:680px;margin:auto;color:var(--muted);font-size:18px;line-height:1.7;animation:fadeUp .8s .2s both}
-.typed{min-height:30px;color:var(--gold2);font-weight:700;font-size:19px;margin-top:16px}
 .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px;animation:fadeUp .8s .3s both}
 .btn{padding:15px 28px;border-radius:999px;font-weight:800;transition:.25s;border:1px solid var(--border)}
 .btn:hover{transform:translateY(-3px)}
@@ -300,13 +299,11 @@ header{box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .name-role{height:24px;line-height:24px;overflow:hidden}
 #nameTyped{display:inline-block;animation:nameFade 5s ease-in-out infinite}
 @keyframes nameFade{0%,100%{opacity:1}50%{opacity:.55}}
-.typed{height:32px;min-height:32px;line-height:32px;overflow:hidden;white-space:nowrap;transition:opacity .35s ease}
-.typed.fading{opacity:0}
 @media(max-width:760px){
   .name-card-inner{height:198px;min-height:198px}
   .name-role{height:44px;line-height:22px}
 }
-@media(prefers-reduced-motion:reduce){#nameTyped{animation:none}.typed{transition:none}}
+@media(prefers-reduced-motion:reduce){#nameTyped{animation:none}}
 
 /* ===== FINAL zero-shift hero: NO vertical movement after load =====
    Root causes found: fadeUp (translateY) entrance on badges, greeting,
@@ -342,6 +339,19 @@ header .nav{height:72px}
   .hero p,.hero .lead{min-height:154px}
 }
 @media(prefers-reduced-motion:reduce){.hero-badges,.greeting,.name-card,.hero p,.btns,.stat,.name-dots i{animation:none!important}}
+
+/* ===== Static service line + immovable hero (user request) =====
+   Service names are plain static text: no typing, no fade cycle, no JS.
+   Every hero element has animation/transform removed so nothing above
+   or including the WhatsApp buttons can move up/down after load.
+   (Only the name-card border gradient keeps rotating inside its own
+   overflow-hidden card; it cannot affect layout.) */
+.service-line{color:var(--gold2);font-weight:700;font-size:19px;line-height:1.5;margin-top:16px;min-height:29px;animation:none!important;transition:none!important;transform:none!important}
+.hero:before{animation:none!important;transform:none!important}
+.hero-badges,.hero .badge,.exp-badge,.greeting,.name-card,.name-card h1,.name-card h1 span,#nameTyped,.name-dots i,.hero .lead,.btns,.hero .btn,.stat{animation:none!important;transform:none!important}
+.hero .btn:hover,.hero .stat:hover{transform:none!important}
+.name-dots i{opacity:.85}
+@media(max-width:760px){.service-line{font-size:17px;line-height:1.55;min-height:80px}}
 </style>
 </head>
 <body>
@@ -365,7 +375,7 @@ header .nav{height:72px}
 </div>
 </div>
 <p class="lead">I help people buy and sell Facebook pages, recover suspended Facebook IDs, grow followers and set up pages professionally — honestly, safely and at a fair price.</p>
-<div class="typed" id="typed">Facebook Page Sell</div>
+<div class="service-line">Facebook Page Sell &bull; Suspended ID Recover &bull; Facebook Follower Sell &bull; Page Setup</div>
 <div class="btns">
 <a class="btn gold" href="https://wa.me/8801950825062?text=Assalamu%20Alaikum%2C%20ami%20apnar%20service%20nite%20chai" target="_blank" rel="noopener">Chat on WhatsApp</a>
 <a class="btn ghost" href="#services">View Services</a>
@@ -457,23 +467,6 @@ document.getElementById('year').textContent=new Date().getFullYear();
 var burger=document.getElementById('burger'),links=document.getElementById('links');
 burger.onclick=function(){links.classList.toggle('open')};
 links.onclick=function(){links.classList.remove('open')};
-/* Service line: fade cycle only. Text swaps while invisible inside a
-   fixed-height, nowrap, overflow-hidden box -> zero layout shift. */
-(function(){
-  var words=['Facebook Page Sell','Suspended ID Recover','Facebook Follower Sell','Professional Page Setup'],wi=0,el=document.getElementById('typed');
-  if(!el)return;
-  el.textContent=words[0];
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  setInterval(function(){
-    el.classList.add('fading');
-    setTimeout(function(){
-      wi=(wi+1)%words.length;
-      el.textContent=words[wi];
-      el.classList.remove('fading');
-    },360);
-  },2800);
-})();
-
 /* Name animation is CSS opacity fade (#nameTyped); full text always
    present, no erase/retype, so card height can never change. */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
